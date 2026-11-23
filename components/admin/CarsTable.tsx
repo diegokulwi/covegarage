@@ -19,6 +19,11 @@ type ClientOption = { id: number; name: string; phone: string };
 
 const estadoTone = { disponible: "green", reservado: "amber", vendido: "slate" } as const;
 
+/**
+ * Precio o kilómetros editables en la propia fila: clic o doble clic sobre el dato (toda la casilla es pulsable),
+ * se escribe el número y Intro (o salir de la casilla) guarda; Esc cancela. El valor nuevo se ve al instante,
+ * sin esperar a que llegue la lista actualizada. Un campo vacío no cambia nada (antes guardaba 0).
+ */
 function EditableNumber({
   value,
   format,
@@ -29,60 +34,73 @@ function EditableNumber({
   value: number;
   format: (n: number) => string;
   suffix?: string;
-  onCommit: (n: number) => Promise<void>;
+  onCommit: (n: number) => Promise<boolean | void>;
   label: string;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(value));
   const [saving, setSaving] = useState(false);
+  const [shown, setShown] = useState<number | null>(null); // valor recién guardado, hasta que llegue la lista actualizada
   const ref = useRef<HTMLInputElement>(null);
+  const current = shown ?? value;
 
   useEffect(() => {
     if (editing) ref.current?.select();
   }, [editing]);
 
+  useEffect(() => {
+    setShown(null); // ya llegó el valor real desde el servidor
+  }, [value]);
+
   const commit = async () => {
-    const n = Number(draft.replace(/[^\d]/g, ""));
     setEditing(false);
-    if (!Number.isFinite(n) || n === value) return;
+    const digits = draft.replace(/[^\d]/g, "");
+    if (digits === "") return; // casilla vacía: no se cambia nada
+    const n = Number(digits);
+    if (!Number.isFinite(n) || n === current) return;
     setSaving(true);
-    await onCommit(n);
+    setShown(n);
+    const ok = await onCommit(n);
+    if (ok === false) setShown(null); // no se pudo guardar: vuelve el valor de antes (el aviso sale arriba)
     setSaving(false);
   };
 
   if (editing) {
     return (
-      <input
-        ref={ref}
-        aria-label={label}
-        inputMode="numeric"
-        className="w-24 h-8 rounded-md border border-brand-500 px-2 text-sm ring-2 ring-brand-500/30 focus:outline-none"
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") void commit();
-          if (e.key === "Escape") {
-            setDraft(String(value));
-            setEditing(false);
-          }
-        }}
-      />
+      <div>
+        <input
+          ref={ref}
+          aria-label={label}
+          inputMode="numeric"
+          className="w-24 h-8 rounded-md border border-brand-500 px-2 text-sm ring-2 ring-brand-500/30 focus:outline-none"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") void commit();
+            if (e.key === "Escape") {
+              setDraft(String(current));
+              setEditing(false);
+            }
+          }}
+        />
+        <p className="text-[10px] leading-none text-slate-400 mt-1 whitespace-nowrap">Intro guarda · Esc cancela</p>
+      </div>
     );
   }
   return (
     <button
       type="button"
-      title={`Cambiar ${label.toLowerCase()}`}
+      title={`Clic o doble clic para cambiar ${label.toLowerCase()}`}
       disabled={saving}
       onClick={() => {
-        setDraft(String(value));
+        setDraft(String(current));
         setEditing(true);
       }}
-      className="text-sm font-medium text-slate-900 hover:bg-slate-100 rounded-md px-1.5 py-1 -mx-1.5 transition-colors disabled:opacity-50"
+      className="block w-[calc(100%+0.75rem)] text-left cursor-text text-sm font-medium text-slate-900 hover:bg-slate-100 rounded-md px-1.5 py-1 -mx-1.5 transition-colors disabled:opacity-60"
     >
-      {saving ? "Guardando…" : format(value)}
-      {suffix && !saving ? <span className="text-slate-400 font-normal"> {suffix}</span> : null}
+      <span className="underline decoration-dotted decoration-slate-300 underline-offset-4">{format(current)}</span>
+      {suffix ? <span className="text-slate-400 font-normal"> {suffix}</span> : null}
     </button>
   );
 }
@@ -234,11 +252,12 @@ export default function CarsTable({
       .sort((a, b) => order(a.estado) - order(b.estado) || b.fechaPublicacion.localeCompare(a.fechaPublicacion) || Number(b.id) - Number(a.id));
   }, [cars, q, estado]);
 
-  const run = async (fn: () => Promise<{ ok: boolean; error?: string }>) => {
+  const run = async (fn: () => Promise<{ ok: boolean; error?: string }>): Promise<boolean> => {
     setError("");
     const r = await fn();
     if (!r.ok) setError(r.error || "No se pudo guardar.");
     start(() => router.refresh());
+    return r.ok;
   };
 
   const quick = (id: string, patch: Parameters<typeof quickUpdateCarAction>[1]) => run(() => quickUpdateCarAction(id, patch));

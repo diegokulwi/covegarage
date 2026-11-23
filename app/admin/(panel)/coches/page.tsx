@@ -14,7 +14,7 @@ export default async function CochesPage({ searchParams }: { searchParams: { est
     <>
       <PageHeader
         title="Coches"
-        subtitle="Cambia el precio, los km o el estado con un clic sobre el dato. Todo se refleja en la web al momento."
+        subtitle="Haz doble clic en el precio o en los km para cambiarlos ahí mismo (Intro guarda, Esc cancela) y usa el desplegable para el estado. Todo se refleja en la web al momento."
         actions={
           <LinkBtn href="/coches/nuevo">
             <Plus className="w-4 h-4" /> Añadir coche
