@@ -29,15 +29,13 @@ export default function Hero() {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
         <div className="max-w-4xl">
 
-          {/* Título principal estilo COVE */}
-          <h1 className="font-heading font-extrabold leading-none mb-2 text-white" style={{ fontSize: "clamp(3rem, 8vw, 7rem)" }}>
-            ENCONTRAMOS
-          </h1>
-          <h1 className="font-heading font-extrabold leading-none mb-6" style={{ fontSize: "clamp(3rem, 8vw, 7rem)", color: "#7DC832" }}>
-            TU PRÓXIMO
-          </h1>
+          {/* Título principal estilo COVE. Un solo <h1> con una línea por <span> (antes eran tres <h1>
+              sueltos: "ENCONTRAMOS", "TU PRÓXIMO" y "COCHE"). Los {" "} evitan que el texto salga pegado
+              ("ENCONTRAMOSTU PRÓXIMOCOCHE") para buscadores y lectores de pantalla. */}
           <h1 className="font-heading font-extrabold leading-none mb-8 text-white" style={{ fontSize: "clamp(3rem, 8vw, 7rem)" }}>
-            COCHE
+            <span className="block mb-2">ENCONTRAMOS</span>{" "}
+            <span className="block mb-6" style={{ color: "#7DC832" }}>TU PRÓXIMO</span>{" "}
+            <span className="block">COCHE</span>
           </h1>
 
           <p className="text-lg text-slate-300 leading-relaxed mb-10 max-w-xl font-sans normal-case tracking-normal">
