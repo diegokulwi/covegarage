@@ -36,7 +36,7 @@ export const ciudades: Ciudad[] = [
     slug: "madrid",
     nombre: "Madrid",
     sede: false,
-    metaTitulo: "Coches de segunda mano en Madrid con entrega a domicilio",
+    metaTitulo: "Coches segunda mano: entrega en Madrid",
     metaDescripcion:
       "Coches de segunda mano revisados y con garantía de 12 meses, desde nuestro concesionario en Barcelona con entrega a domicilio en Madrid. Trato directo, sin trámites.",
     heroEyebrow: "Madrid",
@@ -51,7 +51,7 @@ export const ciudades: Ciudad[] = [
     slug: "valencia",
     nombre: "Valencia",
     sede: false,
-    metaTitulo: "Coches de segunda mano en Valencia con entrega a domicilio",
+    metaTitulo: "Coches segunda mano: entrega en Valencia",
     metaDescripcion:
       "Coches de segunda mano revisados y con garantía de 12 meses, desde nuestro concesionario en Barcelona con entrega a domicilio en Valencia. Trato directo, sin trámites.",
     heroEyebrow: "Valencia",

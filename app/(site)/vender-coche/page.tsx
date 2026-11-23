@@ -6,7 +6,7 @@ import Breadcrumb from "@/components/ui/Breadcrumb";
 import { siteSettings } from "@/lib/data/mockSettings";
 
 export const metadata: Metadata = {
-  title: "Vender mi coche — Tasación gratuita y pago al firmar",
+  title: "Compramos tu coche en Barcelona",
   description:
     "Compramos tu coche al mejor precio. Tasación gratuita, sin trámites y con pago al firmar. Si no llegamos a un acuerdo, te ofrecemos gestión de venta sin coste.",
   alternates: {

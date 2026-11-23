@@ -30,7 +30,7 @@ export const categorias: Categoria[] = [
   {
     slug: "automaticos",
     nombre: "Automáticos",
-    metaTitulo: "Coches automáticos de segunda mano en Barcelona",
+    metaTitulo: "Automáticos de segunda mano en Barcelona",
     metaDescripcion:
       "Coches automáticos de segunda mano en Barcelona, revisados y con garantía de 12 meses. Conducción más cómoda, ideal para ciudad.",
     heroTitulo: "Coches automáticos en Barcelona",
@@ -42,7 +42,7 @@ export const categorias: Categoria[] = [
   {
     slug: "hasta-10000",
     nombre: "Hasta 10.000€",
-    metaTitulo: "Coches de segunda mano hasta 10.000€ en Barcelona",
+    metaTitulo: "Segunda mano hasta 10.000€ en Barcelona",
     metaDescripcion:
       "Coches de segunda mano en Barcelona hasta 10.000€, revisados y con garantía de 12 meses. Opciones económicas sin renunciar a la confianza.",
     heroTitulo: "Coches hasta 10.000€ en Barcelona",
