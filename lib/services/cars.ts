@@ -36,6 +36,26 @@ export async function loadAllCars(): Promise<Car[]> {
   return rows.map(rowToCar);
 }
 
+/**
+ * Fecha de la última modificación de cada ficha (slug → fecha), para el `lastmod` del sitemap.
+ * Con base de datos sale de cars.updated_at (el panel la pone al guardar un coche). Sin base de datos, o si la
+ * consulta falla, devuelve un objeto vacío y el sitemap usa la fecha de publicación de cada coche.
+ */
+export async function loadCarUpdatedDates(): Promise<Record<string, Date>> {
+  if (!isDbConfigured()) return {};
+  try {
+    const rows = await dbQuery<{ slug: string; updated_at: Date | string }>("select slug, updated_at from cars");
+    const out: Record<string, Date> = {};
+    for (const r of rows) {
+      const d = new Date(r.updated_at);
+      if (!Number.isNaN(d.getTime())) out[r.slug] = d;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
 export async function getCars(filters?: CarFilters): Promise<Car[]> {
   return filterCars(await loadAllCars(), filters);
 }
