@@ -17,7 +17,7 @@ export default function ImportExcel({ last }: { last: Last | null }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; warn?: boolean; text: string } | null>(null);
 
   async function upload(file: File) {
     setBusy(true);
@@ -29,7 +29,11 @@ export default function ImportExcel({ last }: { last: Last | null }) {
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
         const avisos: string[] = Array.isArray(data.warnings) ? data.warnings : [];
-        setMsg({ ok: true, text: `Listo: ${data.entries} movimientos y ${data.cars} coches leídos.${avisos.length ? " " + avisos.join(" ") : ""}` });
+        setMsg({
+          ok: true,
+          warn: avisos.length > 0,
+          text: `Listo: ${data.entries} movimientos y ${data.cars} coches leídos.${avisos.length ? " " + avisos.join(" ") : ""}`,
+        });
         router.refresh();
       } else {
         setMsg({ ok: false, text: data.error || "No se pudo importar el archivo." });
@@ -69,7 +73,7 @@ export default function ImportExcel({ last }: { last: Last | null }) {
           onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])}
         />
       </Card>
-      {msg && <Notice tone={msg.ok ? "green" : "red"}>{msg.text}</Notice>}
+      {msg && <Notice tone={msg.ok ? (msg.warn ? "amber" : "green") : "red"}>{msg.text}</Notice>}
     </div>
   );
 }

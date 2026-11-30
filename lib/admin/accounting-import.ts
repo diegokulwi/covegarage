@@ -4,7 +4,9 @@
  * da igual si se mueven de sitio; lo que no puede cambiar es el nombre de las hojas ni el de las cabeceras.
  */
 import ExcelJS from "exceljs";
+import JSZip from "jszip";
 import { normPlate, PLATE_RE } from "@/lib/admin/plate";
+import { evaluarFormula } from "@/lib/admin/formula";
 
 export interface LedgerEntry {
   num: number | null;
@@ -43,20 +45,49 @@ const norm = (s: unknown): string =>
 export { normPlate };
 const clip = (s: unknown, n: number): string => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
-/** Valor de una celda: si es fórmula, su resultado guardado; si es texto con formato, el texto. */
-function raw(c: ExcelJS.Cell): unknown {
+const MAX_PROFUNDIDAD = 8;
+
+const tieneFormula = (c: ExcelJS.Cell): boolean => {
+  const v = c.value as unknown;
+  return typeof v === "object" && v !== null && ("formula" in v || "sharedFormula" in v);
+};
+
+/**
+ * Valor de una celda: si es fórmula, su resultado guardado; si el archivo no lo trae (los .xlsx que se descargan de
+ * Google Sheets guardan las fórmulas SIN resultado), se calcula cuando la fórmula es sencilla; si es texto con formato, el texto.
+ */
+function valorCelda(c: ExcelJS.Cell, depth = 0): unknown {
   const v = c.value as unknown;
   if (v === null || v === undefined) return null;
   if (v instanceof Date) return v;
   if (typeof v === "object") {
-    const o = v as { result?: unknown; richText?: { text: string }[]; text?: unknown };
-    if ("result" in o) return o.result instanceof Date || typeof o.result !== "object" ? (o.result ?? null) : null;
+    const o = v as { result?: unknown; formula?: unknown; sharedFormula?: unknown; richText?: { text: string }[]; text?: unknown };
+    if ("result" in o || "formula" in o || "sharedFormula" in o) {
+      const r = o.result;
+      if (r instanceof Date) return r;
+      if (r !== undefined && r !== null) return typeof r === "object" ? null : r; // resultado guardado (también 0 o "")
+      if (depth < MAX_PROFUNDIDAD && typeof o.formula === "string") {
+        // (findCell acepta una dirección tipo «H10»; las definiciones de tipos de la librería solo declaran la forma fila, columna)
+        const ws = c.worksheet as unknown as { findCell(address: string): ExcelJS.Cell | undefined };
+        return evaluarFormula(o.formula, {
+          celda: (ref) => {
+            const x = ws.findCell(ref);
+            if (!x) return 0; // celda vacía
+            const val = valorCelda(x, depth + 1);
+            if (val === null || val === "") return 0;
+            return typeof val === "number" ? val : null;
+          },
+        });
+      }
+      return null;
+    }
     if (Array.isArray(o.richText)) return o.richText.map((t) => t.text).join("");
     if (typeof o.text === "string") return o.text;
     return null;
   }
   return v;
 }
+const raw = (c: ExcelJS.Cell): unknown => valorCelda(c);
 
 function toDate(v: unknown): string | null {
   if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v.toISOString().slice(0, 10);
@@ -123,6 +154,7 @@ function parseLedger(ws: ExcelJS.Worksheet, warnings: string[]): LedgerEntry[] {
 
   const entries: LedgerEntry[] = [];
   let skipped = 0;
+  const sinCalcular: string[] = []; // filas cuyo importe es una fórmula que no se pudo calcular
   for (let r = header + 1; r <= ws.rowCount && entries.length < MAX_ENTRIES; r++) {
     const row = ws.getRow(r);
     const get = (k: string) => (cols[k] ? raw(row.getCell(cols[k])) : null);
@@ -131,7 +163,11 @@ function parseLedger(ws: ExcelJS.Worksheet, warnings: string[]): LedgerEntry[] {
     const categoria = clip(get("categoria"), 40).toUpperCase();
     if (!fecha && !categoria) continue; // fila vacía, de totales («TOTALES / INGRESOS / GASTOS») o de notas
     if (!fecha || importe === null || !categoria) {
-      skipped++;
+      if (fecha && categoria && importe === null && cols.importe && tieneFormula(row.getCell(cols.importe))) {
+        sinCalcular.push(`fila ${r} (${clip(get("concepto"), 30) || "sin concepto"})`);
+      } else {
+        skipped++;
+      }
       continue;
     }
     const num = toNumber(get("num"));
@@ -146,6 +182,13 @@ function parseLedger(ws: ExcelJS.Worksheet, warnings: string[]): LedgerEntry[] {
       importe: Math.round(importe * 100) / 100,
       observaciones: clip(get("observaciones"), 300),
     });
+  }
+  if (sinCalcular.length > 0) {
+    warnings.push(
+      `OJO: no pude calcular el importe de ${sinCalcular.length} fila(s) del libro diario (${sinCalcular.slice(0, 4).join(", ")}${
+        sinCalcular.length > 4 ? "…" : ""
+      }) y no se han contado. Escribe el número en lugar de la fórmula y vuelve a subir el Excel.`
+    );
   }
   if (skipped > 0) warnings.push(`${skipped} fila(s) del libro diario se ignoraron por faltarles fecha, categoría o importe.`);
   return entries;
@@ -189,9 +232,56 @@ function parseVehicles(ws: ExcelJS.Worksheet): LedgerVehicle[] {
   return Array.from(out.values());
 }
 
+/**
+ * Quita comentarios, dibujos y otras partes que no hacen falta para leer los datos. Algunos Excel (por ejemplo los que se
+ * descargan de Google Sheets con comentarios) las traen con un formato que la librería no entiende y falla al abrirlos.
+ */
+async function quitarExtras(buffer: Buffer): Promise<Buffer> {
+  const zip = await JSZip.loadAsync(buffer);
+  const nombres = Object.keys(zip.files);
+  for (const n of nombres) {
+    if (/^xl\/worksheets\/_rels\/[^/]+\.rels$/i.test(n)) {
+      // relaciones de la hoja: fuera las de comentarios y dibujos
+      const xml = await zip.file(n)!.async("string");
+      zip.file(
+        n,
+        xml.replace(/<Relationship\b[^>]*\/>/g, (r) =>
+          /Type="[^"]*\/(comments|vmlDrawing|drawing|threadedComment|legacyDrawing|ctrlProp)"/i.test(r) ? "" : r
+        )
+      );
+    } else if (/^xl\/worksheets\/[^/]+\.xml$/i.test(n)) {
+      // etiquetas de la hoja que apuntan a esas relaciones
+      const xml = await zip.file(n)!.async("string");
+      const limpio = xml.replace(/<(legacyDrawing|legacyDrawingHF|drawing|picture)\b[^>]*\/>/g, "");
+      if (limpio !== xml) zip.file(n, limpio);
+    }
+  }
+  for (const n of nombres) {
+    if (/^xl\/(comments[^/]*|drawings|threadedComments|persons|ctrlProps)(\/|\.xml$|\.vml$)/i.test(n)) zip.remove(n);
+  }
+  return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+}
+
+/** Abre el .xlsx. Si la lectura normal falla, lo reintenta sin comentarios ni dibujos (que no se usan). */
+export async function loadWorkbook(buffer: Buffer): Promise<ExcelJS.Workbook> {
+  try {
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(buffer as unknown as ExcelJS.Buffer);
+    return wb;
+  } catch (primero) {
+    try {
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load((await quitarExtras(buffer)) as unknown as ExcelJS.Buffer);
+      console.info("[contabilidad] Excel leído quitando comentarios y dibujos:", primero instanceof Error ? primero.message : primero);
+      return wb;
+    } catch {
+      throw primero; // el error original es el que explica qué pasa
+    }
+  }
+}
+
 export async function parseAccountingWorkbook(buffer: Buffer): Promise<ParsedWorkbook> {
-  const wb = new ExcelJS.Workbook();
-  await wb.xlsx.load(buffer as unknown as ExcelJS.Buffer);
+  const wb = await loadWorkbook(buffer);
   const warnings: string[] = [];
 
   const ledger = wb.worksheets.find((w) => norm(w.name).includes("libro diario"));
