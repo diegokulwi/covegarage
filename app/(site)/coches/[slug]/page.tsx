@@ -7,6 +7,7 @@ import { getCarBySlug, getSimilarCars, getCars, getSlugRedirect } from "@/lib/se
 // getCars is used only for generateStaticParams
 import { formatCarTitle, formatPrice } from "@/lib/utils/formatters";
 import { jsonLd } from "@/lib/utils/jsonld";
+import { BUSINESS_ID } from "@/lib/seo/business";
 import { SITE_URL } from "@/lib/site";
 import { Car } from "@/types/car";
 
@@ -47,6 +48,8 @@ function buildCarJsonLd(car: Car) {
       url: `https://www.covegarage.es/coches/${car.slug}`,
       availability: AVAILABILITY[car.estado],
       itemCondition: "https://schema.org/UsedCondition",
+      // El vendedor es el negocio descrito en SiteChrome (mismo @id): Google une las dos fichas.
+      seller: { "@id": BUSINESS_ID },
       ...(car.estado !== "vendido" ? { price: car.precio, priceCurrency: "EUR" } : {}),
     },
   };
