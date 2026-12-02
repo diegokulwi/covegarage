@@ -8,6 +8,7 @@ import { getCarBySlug, getSimilarCars, getCars, getSlugRedirect } from "@/lib/se
 import { formatCarTitle, formatPrice } from "@/lib/utils/formatters";
 import { jsonLd } from "@/lib/utils/jsonld";
 import { BUSINESS_ID } from "@/lib/seo/business";
+import { descripcionFicha } from "@/lib/seo/descripcion";
 import { SITE_URL } from "@/lib/site";
 import { Car } from "@/types/car";
 
@@ -72,7 +73,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const priceTag = car.estado === "vendido" ? "Vendido" : formatPrice(car.precio);
   return {
     title: `${title} en Barcelona — ${priceTag}`,
-    description: `${title} en venta en Barcelona con ${car.kilometraje.toLocaleString("es-ES")} km, ${car.combustible} y ${car.transmision}. ${car.descripcion.substring(0, 120)}...`,
+    description: descripcionFicha(car),
     alternates: {
       canonical: `/coches/${car.slug}`,
     },
