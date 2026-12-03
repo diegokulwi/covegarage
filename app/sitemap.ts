@@ -22,7 +22,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Ficha de coche: la última vez que se guardó en el panel (updated_at) y, si no hay base de datos, su fecha de publicación.
   const fechaCoche = (car: Car): Date => {
     const d = actualizados[car.slug] ?? new Date(car.fechaPublicacion);
-    return Number.isNaN(d.getTime()) ? new Date(0) : d;
+    // La plantilla común de las fichas también cuenta como cambio (ver FECHAS_PAGINAS.fichas).
+    return masReciente(Number.isNaN(d.getTime()) ? new Date(0) : d, fecha(FECHAS_PAGINAS.fichas));
   };
   // Los listados cambian cuando cambia cualquier coche (alta, precio, reservado, vendido…): fecha del último cambio.
   const ultimoCambioStock = cars.reduce((max, c) => masReciente(max, fechaCoche(c)), new Date(0));
