@@ -37,6 +37,17 @@ export const metadata: Metadata = {
     siteName: siteSettings.nombreEmpresa,
     title: `${siteSettings.nombreEmpresa} — ${siteSettings.slogan}`,
     description: siteSettings.descripcion,
+    // Imagen por defecto al compartir un enlace (WhatsApp, redes): la usan todas las páginas que no tienen la suya.
+    // Las fichas de coche definen su propio openGraph y siguen enseñando la foto de su coche. Es la opción A que eligió
+    // el dueño (5/12/2026), generada a 1200x630 con el logo de la cabecera, el lema de la portada y la promesa de la web.
+    images: [
+      {
+        url: "/og-compartir.png",
+        width: 1200,
+        height: 630,
+        alt: `${siteSettings.nombreEmpresa} — ${siteSettings.slogan}`,
+      },
+    ],
   },
   robots: { index: true, follow: true },
 };
