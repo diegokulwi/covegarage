@@ -16,7 +16,7 @@ export const mockCars: Car[] = [
     descripcion:
       "Renault Mégane 2.0 16V Dynamique Confort en muy buen estado general con solo dos propietarios, mantenimiento al día y listo para circular. Unidad nacional con pegatina medioambiental C. Motor 2.0 16V potente y fiable, perfecto para ciudad y carretera. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/renault megane/megane1-v2.jpg",
+      "/coches/renault megane/megane1-estudio.jpg",
       "/coches/renault megane/megane2-v2.jpg",
       "/coches/renault megane/megane3-v2.jpg",
       "/coches/renault megane/megane4-v2.jpg",
@@ -74,7 +74,7 @@ export const mockCars: Car[] = [
     descripcion:
       "BMW 120d Cabrio en muy buen estado general, con mantenimiento al día y listo para disfrutar el verano. Motor diésel de 177 CV, potente, fiable y con muy buenos consumos. Unidad NACIONAL, segundo propietario y cambio manual de 6 velocidades. Capota eléctrica funcionando perfecto, asientos deportivos, climatizador automático, control de crucero y arranque por botón. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/bmw serie 1 cabrio/cabrio1-v2.jpg",
+      "/coches/bmw serie 1 cabrio/cabrio1-estudio.jpg",
       "/coches/bmw serie 1 cabrio/cabrio2-v2.jpg",
       "/coches/bmw serie 1 cabrio/cabrio3-v2.jpg",
       "/coches/bmw serie 1 cabrio/cabrio4-v2.jpg",
@@ -134,7 +134,7 @@ export const mockCars: Car[] = [
     descripcion:
       "Seat Ateca XCELLENCE Plus en excelente estado, muy cuidado y con mantenimiento al día. Unidad nacional equipada con Full LED, techo panorámico eléctrico, modos de conducción y Apple CarPlay / Android Auto. Cámara de marcha atrás, acceso y arranque sin llave, maletero eléctrico, asientos de alcántara, climatizador automático bizona. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/seat ateca/ateca1-v2.jpg",
+      "/coches/seat ateca/ateca1-estudio.jpg",
       "/coches/seat ateca/ateca2-v2.jpg",
       "/coches/seat ateca/ateca3-v2.jpg",
       "/coches/seat ateca/ateca4-v2.jpg",
@@ -196,7 +196,7 @@ export const mockCars: Car[] = [
     descripcion:
       "Seat Ibiza FR Plus en excelente estado, muy cuidado y con mantenimiento al día. Unidad nacional equipada con Full LED, cámara trasera, modos de conducción y Apple CarPlay / Android Auto. Sensores de aparcamiento, control de crucero, climatizador automático, volante multifunción deportivo y elevalunas eléctricos. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/seat ibiza rojo/ibiza1-v2.jpg",
+      "/coches/seat ibiza rojo/ibiza1-estudio.jpg",
       "/coches/seat ibiza rojo/ibiza2-v2.jpg",
       "/coches/seat ibiza rojo/ibiza3-v2.jpg",
       "/coches/seat ibiza rojo/ibiza4-v2.jpg",
@@ -257,7 +257,7 @@ export const mockCars: Car[] = [
     descripcion:
       "Hyundai i20 100CV con Apple CarPlay y bajo consumo. Perfecto para ciudad, económico y fiable. Bien mantenido con revisiones al día. Ideal para quien busca un urbano práctico con buena conectividad. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/hyundai i20/hyundai1-v2.jpg",
+      "/coches/hyundai i20/hyundai1-estudio.jpg",
       "/coches/hyundai i20/hyundai2-v2.jpg",
       "/coches/hyundai i20/hyundai3.jpg",
       "/coches/hyundai i20/hyundai4.jpg",
@@ -313,7 +313,7 @@ export const mockCars: Car[] = [
     ubicacion: "Barcelona",
     descripcion: "Audi A1 Adrenalin S Line en perfecto estado. Unidad con libro de revisiones completo, pegatina medioambiental C. Equipamiento S Line completo con acabados deportivos.",
     imagenes: [
-      "/coches/audi a1/audi1-v2.jpg",
+      "/coches/audi a1/audi1-estudio.jpg",
       "/coches/audi a1/audi2-v2.jpg",
       "/coches/audi a1/audi3-v2.jpg",
       "/coches/audi a1/audi4-v2.jpg",
@@ -348,7 +348,7 @@ export const mockCars: Car[] = [
     ubicacion: "Barcelona",
     descripcion: "BMW X5 3.0 231CV con etiqueta medioambiental B. Gran SUV de lujo con potente motor gasolina y cambio automático. Amplio equipamiento de serie.",
     imagenes: [
-      "/coches/bmw x5/bmw1.jpg",
+      "/coches/bmw x5/bmw1-estudio.jpg",
       "/coches/bmw x5/bmw2.jpg",
       "/coches/bmw x5/bmw3.jpg",
       "/coches/bmw x5/bmw4-v2.jpg",
@@ -383,7 +383,7 @@ export const mockCars: Car[] = [
     ubicacion: "Barcelona",
     descripcion: "SEAT Ibiza 1.0 Style 95CV en excelente estado con muy bajos kilómetros. Libro de revisiones completo, pegatina medioambiental C. Ideal para ciudad.",
     imagenes: [
-      "/coches/seat ibiza gris/ibiza1-v2.jpg",
+      "/coches/seat ibiza gris/ibiza1-estudio.jpg",
       "/coches/seat ibiza gris/ibiza2-v2.jpg",
       "/coches/seat ibiza gris/ibiza3-v2.png",
       "/coches/seat ibiza gris/ibiza4-v2.png",
@@ -418,7 +418,7 @@ export const mockCars: Car[] = [
     ubicacion: "Barcelona",
     descripcion: "MINI Cooper S 2.0 SD ALL4 en excelente estado. Tracción total, cambio automático y motor diésel de 190 CV. Libro de revisiones completo, pegatina medioambiental C.",
     imagenes: [
-      "/coches/mini cooper clubman/clubman1-v2.jpg",
+      "/coches/mini cooper clubman/clubman1-estudio.jpg",
       "/coches/mini cooper clubman/clubman2-v2.png",
       "/coches/mini cooper clubman/clubman3-v2.png",
       "/coches/mini cooper clubman/clubman4-v2.png",
@@ -456,7 +456,7 @@ export const mockCars: Car[] = [
     ubicacion: "Barcelona",
     descripcion: "SEAT León 1.4 TSI FR Plus en muy buen estado. Acabado deportivo FR Plus con equipamiento completo, pegatina medioambiental C. Listo para circular.",
     imagenes: [
-      "/coches/seat leon gris/leon1-v2.jpg",
+      "/coches/seat leon gris/leon1-estudio.jpg",
       "/coches/seat leon gris/leon2.jpeg",
       "/coches/seat leon gris/leon3-v2.jpeg",
       "/coches/seat leon gris/leon4-v2.jpeg",
@@ -489,7 +489,7 @@ export const mockCars: Car[] = [
     ubicacion: "Barcelona",
     descripcion: "BMW M550d Touring xDrive con motor tri-turbo diésel de 381 CV y tracción total. Cambio automático Steptronic, versión Touring (familiar) con maletero de gran capacidad. Pegatina medioambiental C. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/bmw serie 5 - 550D/BMW1-removebg-preview-v2.png",
+      "/coches/bmw serie 5 - 550D/BMW1-estudio.jpg",
       "/coches/bmw serie 5 - 550D/BMW2-removebg-preview.png",
       "/coches/bmw serie 5 - 550D/BMW3-removebg-preview-v2.png",
       "/coches/bmw serie 5 - 550D/BMW4-removebg-preview-v2.png",
@@ -521,7 +521,7 @@ export const mockCars: Car[] = [
     ubicacion: "Barcelona",
     descripcion: "Volkswagen Polo 1.2 TDI 75CV Advance 5 puertas en buen estado. Económico y fiable, ideal para ciudad. Pegatina medioambiental B. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/vw polo blanco/polo1-v2.jpg",
+      "/coches/vw polo blanco/polo1-estudio.jpg",
       "/coches/vw polo blanco/polo2-v2.jpeg",
       "/coches/vw polo blanco/polo3-v2.jpeg",
       "/coches/vw polo blanco/polo4-v2.jpeg",
@@ -557,7 +557,7 @@ export const mockCars: Car[] = [
     descripcion:
       "Toyota Yaris 1.5 Hybrid Active de 100 CV con cambio automático y etiqueta medioambiental ECO. Segundo propietario y libro de revisiones completo, con todas las revisiones realizadas en Toyota. Batería híbrida sustituida a los 180.000 km. Equipado con Toyota Safety Sense (sistema de precolisión, aviso de cambio de carril y luces de carretera automáticas), control de crucero, cámara de marcha atrás y climatizador. Económico y muy cómodo para la ciudad. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/toyota yaris/yaris1-v2.jpg",
+      "/coches/toyota yaris/yaris1-estudio.jpg",
       "/coches/toyota yaris/yaris2-v2.jpeg",
       "/coches/toyota yaris/yaris3-v2.jpeg",
       "/coches/toyota yaris/yaris4-v2.jpeg",
@@ -609,7 +609,7 @@ export const mockCars: Car[] = [
     descripcion:
       "Volkswagen Polo 1.0 TSI de 95 CV en color naranja, con cambio manual y etiqueta medioambiental C. Año 2018 con 140.000 km. Bien mantenido, ITV en vigor hasta 2028. Equipado con App-Connect (Apple CarPlay / Android Auto), aire acondicionado, control de crucero, volante multifunción, luces automáticas, faros antiniebla y llantas de aleación. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/vw polo naranja/polo1-v2.jpg",
+      "/coches/vw polo naranja/polo1-estudio.jpg",
       "/coches/vw polo naranja/polo2-v2.jpeg",
       "/coches/vw polo naranja/polo3-v2.jpeg",
       "/coches/vw polo naranja/polo4-v2.jpeg",
@@ -657,7 +657,7 @@ export const mockCars: Car[] = [
     descripcion:
       "Citroen Grand C4 Picasso 1.6 HDi de 110 CV, acabado Exclusive, con cambio manual y etiqueta medioambiental B. Monovolumen familiar de 7 plazas reales, 5 puertas y maletero amplio. Año 2010 con 272.000 km. Lleva motor, turbo y distribución nuevos, cambiados en julio: lo que más preocupa en un diésel con muchos kilómetros ya está resuelto. Neumáticos con mucha vida útil. Equipado con climatizador automático, control de crucero y limitador de velocidad, sensores de aparcamiento traseros y elevalunas eléctricos. Ideal para familias grandes o para quien necesite espacio de verdad. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/citroen c4 gran picasso/picasso1-v2.jpg",
+      "/coches/citroen c4 gran picasso/picasso1-estudio.jpg",
       "/coches/citroen c4 gran picasso/picasso2-v2.jpeg",
       "/coches/citroen c4 gran picasso/picasso3-v2.jpeg",
       "/coches/citroen c4 gran picasso/picasso4-v2.jpeg",
@@ -705,7 +705,7 @@ export const mockCars: Car[] = [
     descripcion:
       "Volkswagen Polo 1.2 TDI de 75 CV, acabado Advance, 5 puertas, con cambio manual y etiqueta medioambiental B. Año 2011 con 169.000 km. En muy buen estado general y con el mantenimiento al día. Motor diésel muy económico y fiable, ideal para ciudad. ITV en vigor hasta octubre de 2027. Equipado con aire acondicionado, control de crucero, elevalunas eléctricos delanteros, espejos eléctricos y calefactables y ordenador de a bordo. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/vw polo blanco2/polo1.jpg",
+      "/coches/vw polo blanco2/polo1-estudio.jpg",
       "/coches/vw polo blanco2/polo2.jpg",
       "/coches/vw polo blanco2/polo3.jpg",
       "/coches/vw polo blanco2/polo4.jpg",
@@ -750,7 +750,7 @@ export const mockCars: Car[] = [
     descripcion:
       "SEAT Ibiza 1.2 TDI de 75 CV, 5 puertas, con cambio manual y etiqueta medioambiental B. Año 2011 con 179.000 km. En muy buen estado general y con el mantenimiento al día. Embrague cambiado. Motor diésel muy económico y fiable. ITV en vigor hasta octubre de 2027. Equipado con aire acondicionado, control de crucero, elevalunas eléctricos en las 4 puertas, retrovisores eléctricos y ordenador de a bordo. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/seat ibiza negro/ibiza1.jpg",
+      "/coches/seat ibiza negro/ibiza1-estudio.jpg",
       "/coches/seat ibiza negro/ibiza2.jpeg",
       "/coches/seat ibiza negro/ibiza3.jpeg",
       "/coches/seat ibiza negro/ibiza4.jpeg",
@@ -796,7 +796,7 @@ export const mockCars: Car[] = [
     descripcion:
       "Ford Focus 1.0 EcoBoost Trend+ de 125 CV, 5 puertas, con cambio manual y etiqueta medioambiental C. Año 2014 con 124.000 km. En muy buen estado general, muy cuidado y con todos los mantenimientos realizados en casa oficial Ford. Correa de distribución cambiada en junio de 2026, a los 121.000 km. ITV en vigor. Equipado con climatizador automático, control de crucero, sensores de aparcamiento delanteros y traseros, elevalunas eléctricos en las 4 puertas, retrovisores eléctricos y Ford SYNC con Bluetooth. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/Ford focus/focus1.jpg",
+      "/coches/Ford focus/focus1-estudio.jpg",
       "/coches/Ford focus/focus2.jpeg",
       "/coches/Ford focus/focus3.jpeg",
       "/coches/Ford focus/focus4.jpeg",
@@ -844,7 +844,7 @@ export const mockCars: Car[] = [
     descripcion:
       "Volkswagen Touran 1.4 TSI Trend de 140 CV, 7 plazas y 5 puertas, con cambio automático DSG de 6 velocidades y etiqueta medioambiental C. Año 2008 con 173.000 km. Bien mantenido y con el mantenimiento al día. Motor gasolina con distribución por cadena. ITV en vigor hasta junio de 2027. Equipado con climatizador, control de crucero, elevalunas eléctricos en las 4 puertas, retrovisores eléctricos y calefactables, asientos delanteros calefactables y pantalla táctil. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/vw touran/touran-portada.jpg",
+      "/coches/vw touran/touran-portada-estudio.jpg",
       "/coches/vw touran/touran2.jpeg",
       "/coches/vw touran/touran3.jpeg",
       "/coches/vw touran/touran4.jpeg",
@@ -895,7 +895,7 @@ export const mockCars: Car[] = [
     descripcion:
       "Volkswagen Tiguan 2.0 TSI Highline de 200 CV, 5 puertas, con cambio automático de 6 velocidades, tracción total 4Motion y etiqueta medioambiental C. Año 2010 con 159.000 km. En impecable estado, con el mantenimiento al día y segundo propietario. Motor gasolina turbo con distribución por cadena. ITV en vigor hasta noviembre de 2027. Equipado con asientos delanteros calefactables, asiento del conductor eléctrico con memoria, interior de cuero negro, techo solar, pantalla con CarPlay, equipo de audio Dynaudio, llantas de aleación de 18\", climatizador, control de crucero, elevalunas eléctricos en las 4 puertas y retrovisores eléctricos y calefactables. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/vw tiguan azul/tiguan-portada.jpg",
+      "/coches/vw tiguan azul/tiguan-portada-estudio.jpg",
       "/coches/vw tiguan azul/tiguan2.jpeg",
       "/coches/vw tiguan azul/tiguan3.jpeg",
       "/coches/vw tiguan azul/tiguan4.jpeg",
@@ -957,7 +957,7 @@ export const mockCars: Car[] = [
     descripcion:
       "Volkswagen Polo 1.6 TDI de 90 CV, 5 puertas, con cambio manual y etiqueta medioambiental B. Año 2011 con 243.000 km. En muy buen estado general, con el mantenimiento al día y segundo propietario. Kit de distribución cambiado en julio de 2025. ITV en vigor hasta agosto de 2027. Equipado con aire acondicionado, control de crucero, elevalunas eléctricos delanteros, retrovisores eléctricos y calefactables y ordenador de a bordo. Visitas con cita previa en Barcelona.",
     imagenes: [
-      "/coches/vw polo blanco3/polo-portada.jpg",
+      "/coches/vw polo blanco3/polo-portada-estudio.jpg",
       "/coches/vw polo blanco3/polo2.jpeg",
       "/coches/vw polo blanco3/polo3.jpeg",
       "/coches/vw polo blanco3/polo4.jpeg",

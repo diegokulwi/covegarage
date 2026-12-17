@@ -13,6 +13,38 @@ import { siteContent } from "@/lib/data/mockSettings";
 
 const SCHEMA_VERSION = 5;
 
+/**
+ * Portadas nuevas (fondo blanco de estudio con el logo, diciembre de 2026). Los coches que ya estaban en la base de datos
+ * siguen apuntando a la portada oscura de antes: una sola vez (bandera "covers_estudio_2026_12") se cambia la PRIMERA foto
+ * de cada coche, y solo si sigue siendo exactamente la de antes (si el dueño ya la cambió desde el panel, no se toca).
+ * Pares [antes, después]. Los archivos viejos se dejan en public/coches por si hiciera falta volver atrás.
+ * No depende de SCHEMA_VERSION: tiene su propia bandera y se aplica en ensureReady() (ver applyCoverSwaps).
+ */
+const COVER_SWAPS_FLAG = "covers_estudio_2026_12";
+const COVER_SWAPS: Array<[string, string]> = [
+  ["/coches/renault megane/megane1-v2.jpg", "/coches/renault megane/megane1-estudio.jpg"],
+  ["/coches/bmw serie 1 cabrio/cabrio1-v2.jpg", "/coches/bmw serie 1 cabrio/cabrio1-estudio.jpg"],
+  ["/coches/seat ateca/ateca1-v2.jpg", "/coches/seat ateca/ateca1-estudio.jpg"],
+  ["/coches/seat ibiza rojo/ibiza1-v2.jpg", "/coches/seat ibiza rojo/ibiza1-estudio.jpg"],
+  ["/coches/hyundai i20/hyundai1-v2.jpg", "/coches/hyundai i20/hyundai1-estudio.jpg"],
+  ["/coches/audi a1/audi1-v2.jpg", "/coches/audi a1/audi1-estudio.jpg"],
+  ["/coches/bmw x5/bmw1.jpg", "/coches/bmw x5/bmw1-estudio.jpg"],
+  ["/coches/seat ibiza gris/ibiza1-v2.jpg", "/coches/seat ibiza gris/ibiza1-estudio.jpg"],
+  ["/coches/mini cooper clubman/clubman1-v2.jpg", "/coches/mini cooper clubman/clubman1-estudio.jpg"],
+  ["/coches/seat leon gris/leon1-v2.jpg", "/coches/seat leon gris/leon1-estudio.jpg"],
+  ["/coches/bmw serie 5 - 550D/BMW1-removebg-preview-v2.png", "/coches/bmw serie 5 - 550D/BMW1-estudio.jpg"],
+  ["/coches/vw polo blanco/polo1-v2.jpg", "/coches/vw polo blanco/polo1-estudio.jpg"],
+  ["/coches/toyota yaris/yaris1-v2.jpg", "/coches/toyota yaris/yaris1-estudio.jpg"],
+  ["/coches/vw polo naranja/polo1-v2.jpg", "/coches/vw polo naranja/polo1-estudio.jpg"],
+  ["/coches/citroen c4 gran picasso/picasso1-v2.jpg", "/coches/citroen c4 gran picasso/picasso1-estudio.jpg"],
+  ["/coches/vw polo blanco2/polo1.jpg", "/coches/vw polo blanco2/polo1-estudio.jpg"],
+  ["/coches/seat ibiza negro/ibiza1.jpg", "/coches/seat ibiza negro/ibiza1-estudio.jpg"],
+  ["/coches/Ford focus/focus1.jpg", "/coches/Ford focus/focus1-estudio.jpg"],
+  ["/coches/vw touran/touran-portada.jpg", "/coches/vw touran/touran-portada-estudio.jpg"],
+  ["/coches/vw tiguan azul/tiguan-portada.jpg", "/coches/vw tiguan azul/tiguan-portada-estudio.jpg"],
+  ["/coches/vw polo blanco3/polo-portada.jpg", "/coches/vw polo blanco3/polo-portada-estudio.jpg"],
+];
+
 const TABLES = [
   "app_meta",
   "cars",
@@ -277,13 +309,42 @@ async function migrateAndSeed(): Promise<void> {
   });
 }
 
+/**
+ * Cambia, una sola vez, la primera foto (portada) de los coches que siguen con la de antes (ver COVER_SWAPS).
+ * Seguro en paralelo: el bloqueo y la bandera dentro de la transacción hacen que solo una instancia la aplique.
+ */
+async function applyCoverSwaps(): Promise<void> {
+  if (await queryOne("select 1 as ok from app_meta where key = $1", [COVER_SWAPS_FLAG])) return;
+  await withTransaction(async (q) => {
+    await q("select pg_advisory_xact_lock(727001)");
+    if ((await q("select 1 from app_meta where key = $1", [COVER_SWAPS_FLAG])).length > 0) return;
+    const swaps = new Map(COVER_SWAPS);
+    // Solo las filas que aún llevan la portada de antes, y bloqueadas hasta terminar: si el panel guarda un coche a la vez,
+    // espera a que acabemos en vez de que le pisemos el cambio.
+    const rows = await q<{ id: string; data: { imagenes?: unknown[] } }>(
+      "select id, data from cars where data->'imagenes'->>0 = any($1::text[]) for update",
+      [COVER_SWAPS.map(([antes]) => antes)]
+    );
+    for (const row of rows) {
+      const first = row.data?.imagenes?.[0];
+      const to = typeof first === "string" ? swaps.get(first) : undefined;
+      if (!to || !row.data.imagenes) continue; // ya cambiada desde el panel (o sin foto): no se toca
+      row.data.imagenes[0] = to;
+      await q("update cars set data = $2::json, updated_at = now() where id = $1", [row.id, JSON.stringify(row.data)]);
+    }
+    await q("insert into app_meta (key, value) values ($1, 'true'::jsonb) on conflict (key) do nothing", [
+      COVER_SWAPS_FLAG,
+    ]);
+  });
+}
+
 /** Deja la base de datos lista (tablas + datos iniciales). Seguro de llamar muchas veces y en paralelo. */
 export function ensureReady(): Promise<void> {
   if (!isDbConfigured()) return Promise.reject(new Error("DATABASE_URL no está configurada"));
   if (!globalThis.__cgReady) {
     globalThis.__cgReady = (async () => {
-      if ((await currentVersion()) >= SCHEMA_VERSION) return;
-      await migrateAndSeed();
+      if ((await currentVersion()) < SCHEMA_VERSION) await migrateAndSeed();
+      await applyCoverSwaps();
     })().catch((e) => {
       globalThis.__cgReady = undefined; // reintentar en la siguiente petición
       throw e;
