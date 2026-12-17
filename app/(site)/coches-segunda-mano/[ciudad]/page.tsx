@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Phone, Truck, ShieldCheck, MapPin } from "lucide-react";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import CarGrid from "@/components/cars/CarGrid";
+import CiudadSedeInfo from "@/components/sections/CiudadSedeInfo";
 import { getCars } from "@/lib/services/cars";
 import { ciudades } from "@/lib/data/ciudades";
 import { siteSettings } from "@/lib/data/mockSettings";
@@ -114,6 +115,9 @@ export default async function CiudadPage({ params }: Props) {
           <CarGrid cars={cars} />
         </div>
       </section>
+
+      {/* Solo la ciudad de la sede (Barcelona): cómo comprar, qué incluye cada coche, entregas y venta */}
+      {ciudad.sede && <CiudadSedeInfo />}
     </>
   );
 }
