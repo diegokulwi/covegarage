@@ -21,8 +21,8 @@ export const FECHAS_PAGINAS = {
   sobreNosotros: "2026-11-20",
   /** /contacto. */
   contacto: "2026-11-20",
-  /** /coches-segunda-mano/* (títulos nuevos, 23/11). */
-  ciudades: "2026-11-23",
+  /** /coches-segunda-mano/* (títulos nuevos, 23/11; descripciones de Madrid y Valencia, 17/12). */
+  ciudades: "2026-12-17",
   /** /coches-por-tipo/* (títulos nuevos, 23/11). */
   categorias: "2026-11-23",
   /**

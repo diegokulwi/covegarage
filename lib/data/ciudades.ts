@@ -38,7 +38,7 @@ export const ciudades: Ciudad[] = [
     sede: false,
     metaTitulo: "Coches segunda mano: entrega en Madrid",
     metaDescripcion:
-      "Coches de segunda mano revisados y con garantía de 12 meses, desde nuestro concesionario en Barcelona con entrega a domicilio en Madrid. Trato directo, sin trámites.",
+      "Coches de segunda mano revisados y con 12 meses de garantía. Concesionario en Barcelona con entrega a domicilio en Madrid. Trato directo, sin trámites.",
     heroEyebrow: "Madrid",
     heroTitulo: "Coches de segunda mano en Madrid",
     heroTexto:
@@ -53,7 +53,7 @@ export const ciudades: Ciudad[] = [
     sede: false,
     metaTitulo: "Coches segunda mano: entrega en Valencia",
     metaDescripcion:
-      "Coches de segunda mano revisados y con garantía de 12 meses, desde nuestro concesionario en Barcelona con entrega a domicilio en Valencia. Trato directo, sin trámites.",
+      "Coches de segunda mano revisados y con 12 meses de garantía. Concesionario en Barcelona con entrega a domicilio en Valencia. Trato directo, sin trámites.",
     heroEyebrow: "Valencia",
     heroTitulo: "Coches de segunda mano en Valencia",
     heroTexto:
