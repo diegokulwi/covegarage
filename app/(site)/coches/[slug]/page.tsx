@@ -5,7 +5,7 @@ import CarGrid from "@/components/cars/CarGrid";
 import CarRequestSection from "@/components/sections/CarRequestSection";
 import { getCarBySlug, getSimilarCars, getCars, getSlugRedirect } from "@/lib/services/cars";
 // getCars is used only for generateStaticParams
-import { formatCarTitle, formatPrice } from "@/lib/utils/formatters";
+import { formatCarTitle, formatKm, formatPrice } from "@/lib/utils/formatters";
 import { jsonLd } from "@/lib/utils/jsonld";
 import { BUSINESS_ID } from "@/lib/seo/business";
 import { descripcionFicha } from "@/lib/seo/descripcion";
@@ -70,9 +70,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!car) return {};
 
   const title = formatCarTitle(car.marca, car.modelo, car.año);
-  const priceTag = car.estado === "vendido" ? "Vendido" : formatPrice(car.precio);
+  // Las fichas vendidas llevan los km para que dos coches iguales (mismo modelo y año) no compartan título.
+  const etiqueta =
+    car.estado === "vendido" ? `Vendido, ${formatKm(car.kilometraje)}` : formatPrice(car.precio);
   return {
-    title: `${title} en Barcelona — ${priceTag}`,
+    title: `${title} en Barcelona — ${etiqueta}`,
     description: descripcionFicha(car),
     alternates: {
       canonical: `/coches/${car.slug}`,

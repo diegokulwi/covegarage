@@ -27,8 +27,9 @@ export const FECHAS_PAGINAS = {
   categorias: "2026-11-23",
   /**
    * Plantilla de TODAS las fichas de coche (/coches/[slug]): datos estructurados el 1/12, descripción para Google el
-   * 2/12. Esos cambios no tocan `updated_at` en la base de datos, así que cada ficha publica la más reciente entre su
-   * `updated_at` y esta fecha. Súbela cuando cambies la plantilla de la ficha (app/(site)/coches/[slug], CarDetail…).
+   * 2/12, título de las vendidas con sus km el 17/12. Esos cambios no tocan `updated_at` en la base de datos, así que
+   * cada ficha publica la más reciente entre su `updated_at` y esta fecha. Súbela cuando cambies la plantilla de la
+   * ficha (app/(site)/coches/[slug], CarDetail…).
    */
-  fichas: "2026-12-02",
+  fichas: "2026-12-17",
 } as const;
