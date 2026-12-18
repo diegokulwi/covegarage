@@ -9,7 +9,7 @@ export const faqs: FAQ[] = [
   {
     pregunta: "¿Los coches tienen garantía?",
     respuesta:
-      "Sí. Todos los vehículos incluyen garantía mecánica de 12 meses y pasan una revisión de 80 puntos antes de la venta.",
+      "Sí. Todos los vehículos incluyen garantía mecánica de 12 meses y están revisados antes de la venta.",
   },
   {
     pregunta: "¿El precio publicado incluye todo, sin sorpresas?",

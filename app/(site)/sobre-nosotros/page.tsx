@@ -31,7 +31,7 @@ const values = [
     icon: Award,
     title: "Calidad garantizada",
     description:
-      "Cada vehículo pasa una revisión de 80 puntos antes de entrar en nuestro stock.",
+      "Cada vehículo está revisado antes de entrar en nuestro stock.",
   },
   {
     icon: Users,

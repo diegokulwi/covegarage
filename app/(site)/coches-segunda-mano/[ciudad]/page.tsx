@@ -96,7 +96,7 @@ export default async function CiudadPage({ params }: Props) {
             <div className="flex items-start gap-2.5">
               <ShieldCheck className="w-5 h-5 mt-0.5 shrink-0" style={{ color: "#7DC832" }} />
               <p className="text-slate-500 text-sm leading-relaxed">
-                Todos los coches incluyen garantía mecánica de 12 meses y pasan una revisión de 80 puntos antes de la venta, sea cual sea tu ciudad.
+                Todos los coches incluyen garantía mecánica de 12 meses y están revisados antes de la venta, sea cual sea tu ciudad.
               </p>
             </div>
           </div>

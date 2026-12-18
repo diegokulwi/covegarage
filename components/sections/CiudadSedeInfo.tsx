@@ -48,7 +48,7 @@ export default function CiudadSedeInfo() {
               <h2 className="text-xl font-black text-dark-900">Qué incluye cada coche</h2>
             </div>
             <p className="text-slate-500 leading-relaxed">
-              Todos los coches pasan una revisión de 80 puntos antes de la venta y llevan garantía mecánica de 12 meses.
+              Todos los coches están revisados antes de la venta y llevan garantía mecánica de 12 meses.
               Antes de publicarlos comprobamos su historial completo: accidentes, número de propietarios y kilometraje
               real. Si quieres una garantía más completa (premium), tiene un coste adicional: consúltanos.
             </p>

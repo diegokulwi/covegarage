@@ -29,7 +29,7 @@ export const ciudades: Ciudad[] = [
     heroEyebrow: "Barcelona",
     heroTitulo: "Coches de segunda mano en Barcelona",
     heroTexto:
-      "Somos un concesionario local en Barcelona. Cada coche pasa una revisión de 80 puntos antes de la venta, con garantía mecánica de 12 meses y sin letra pequeña.",
+      "Somos un concesionario local en Barcelona. Cada coche está revisado antes de la venta, con garantía mecánica de 12 meses y sin letra pequeña.",
     entregaTitulo: "Visítanos en Barcelona",
     entregaTexto:
       `Estamos en Carrer de Moscou 22, Barcelona, y atendemos con cita previa: de lunes a viernes de 10:00 a 20:00 y los sábados de 10:00 a 20:00. Pide tu cita por WhatsApp, por teléfono (${siteSettings.telefono}) o con el formulario de contacto y te respondemos en menos de 2 horas en horario de atención. Pruebas el coche, resuelves todas tus dudas y, si te convence, te lo llevas el mismo día.`,

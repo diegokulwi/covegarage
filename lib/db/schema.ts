@@ -45,6 +45,16 @@ const COVER_SWAPS: Array<[string, string]> = [
   ["/coches/vw polo blanco3/polo-portada.jpg", "/coches/vw polo blanco3/polo-portada-estudio.jpg"],
 ];
 
+/**
+ * Sin «revisión de 80 puntos» (pedido del dueño, 18/12/2026). La respuesta nº 1 de las preguntas frecuentes vive en la base de datos
+ * (se copió de lib/data/faqs.ts al empezar), así que cambiar el archivo no basta: una sola vez (bandera "faq_sin_80_puntos_2026_12")
+ * se reescribe, y solo si sigue siendo exactamente el texto de antes (si el dueño ya la cambió desde el panel, no se toca).
+ */
+const FAQ_SIN_80_FLAG = "faq_sin_80_puntos_2026_12";
+const FAQ_SIN_80_ANTES =
+  "Sí. Todos los vehículos incluyen garantía mecánica de 12 meses y pasan una revisión de 80 puntos antes de la venta.";
+const FAQ_SIN_80_DESPUES = "Sí. Todos los vehículos incluyen garantía mecánica de 12 meses y están revisados antes de la venta.";
+
 const TABLES = [
   "app_meta",
   "cars",
@@ -338,6 +348,22 @@ async function applyCoverSwaps(): Promise<void> {
   });
 }
 
+/**
+ * Quita «80 puntos» de la respuesta nº 1 de las preguntas frecuentes, una sola vez (ver FAQ_SIN_80_*).
+ * Mismo esquema que applyCoverSwaps: bloqueo + bandera dentro de la transacción; el `where answer = antes` evita pisar una edición del panel.
+ */
+async function applyFaqSin80Puntos(): Promise<void> {
+  if (await queryOne("select 1 as ok from app_meta where key = $1", [FAQ_SIN_80_FLAG])) return;
+  await withTransaction(async (q) => {
+    await q("select pg_advisory_xact_lock(727001)");
+    if ((await q("select 1 from app_meta where key = $1", [FAQ_SIN_80_FLAG])).length > 0) return;
+    await q("update faqs set answer = $2 where answer = $1", [FAQ_SIN_80_ANTES, FAQ_SIN_80_DESPUES]);
+    await q("insert into app_meta (key, value) values ($1, 'true'::jsonb) on conflict (key) do nothing", [
+      FAQ_SIN_80_FLAG,
+    ]);
+  });
+}
+
 /** Deja la base de datos lista (tablas + datos iniciales). Seguro de llamar muchas veces y en paralelo. */
 export function ensureReady(): Promise<void> {
   if (!isDbConfigured()) return Promise.reject(new Error("DATABASE_URL no está configurada"));
@@ -345,6 +371,7 @@ export function ensureReady(): Promise<void> {
     globalThis.__cgReady = (async () => {
       if ((await currentVersion()) < SCHEMA_VERSION) await migrateAndSeed();
       await applyCoverSwaps();
+      await applyFaqSin80Puntos();
     })().catch((e) => {
       globalThis.__cgReady = undefined; // reintentar en la siguiente petición
       throw e;

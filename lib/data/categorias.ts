@@ -47,7 +47,7 @@ export const categorias: Categoria[] = [
       "Coches de segunda mano en Barcelona hasta 10.000€, revisados y con garantía de 12 meses. Opciones económicas sin renunciar a la confianza.",
     heroTitulo: "Coches hasta 10.000€ en Barcelona",
     heroTexto:
-      "Opciones económicas sin renunciar a la confianza: mismo proceso de revisión de 80 puntos y garantía de 12 meses que en el resto del stock.",
+      "Opciones económicas sin renunciar a la confianza: coches revisados y con garantía de 12 meses, igual que en el resto del stock.",
     emptyMessage: "Ahora mismo no tenemos coches en este rango de precio — escríbenos por WhatsApp y te avisamos en cuanto entre uno.",
     filtro: (car) => car.precio > 0 && car.precio <= 10000,
   },
