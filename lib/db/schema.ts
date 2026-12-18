@@ -46,6 +46,19 @@ const COVER_SWAPS: Array<[string, string]> = [
 ];
 
 /**
+ * Segunda tanda de portadas (18/12/2026): las mismas 21, rehechas con una sombra más realista bajo el coche (la sombra media
+ * que eligió el dueño; las anteriores parecían flotar). Mismo esquema y bandera propia ("covers_estudio2_2026_12"): se cambia la
+ * PRIMERA foto de cada coche solo si sigue siendo exactamente la de la tanda anterior (-estudio.jpg → -estudio2.jpg); si el dueño
+ * ya la cambió desde el panel, no se toca. Se aplica DESPUÉS de la primera (ver ensureReady). Los archivos -estudio.jpg se dejan
+ * en public/coches por si hiciera falta volver atrás.
+ */
+const COVER_SWAPS_2_FLAG = "covers_estudio2_2026_12";
+const COVER_SWAPS_2: Array<[string, string]> = COVER_SWAPS.map(([, estudio]): [string, string] => [
+  estudio,
+  estudio.replace(/-estudio\.jpg$/, "-estudio2.jpg"),
+]);
+
+/**
  * Sin «revisión de 80 puntos» (pedido del dueño, 18/12/2026). La respuesta nº 1 de las preguntas frecuentes vive en la base de datos
  * (se copió de lib/data/faqs.ts al empezar), así que cambiar el archivo no basta: una sola vez (bandera "faq_sin_80_puntos_2026_12")
  * se reescribe, y solo si sigue siendo exactamente el texto de antes (si el dueño ya la cambió desde el panel, no se toca).
@@ -320,20 +333,20 @@ async function migrateAndSeed(): Promise<void> {
 }
 
 /**
- * Cambia, una sola vez, la primera foto (portada) de los coches que siguen con la de antes (ver COVER_SWAPS).
+ * Cambia, una sola vez por bandera, la primera foto (portada) de los coches que siguen con la de antes (ver COVER_SWAPS y COVER_SWAPS_2).
  * Seguro en paralelo: el bloqueo y la bandera dentro de la transacción hacen que solo una instancia la aplique.
  */
-async function applyCoverSwaps(): Promise<void> {
-  if (await queryOne("select 1 as ok from app_meta where key = $1", [COVER_SWAPS_FLAG])) return;
+async function applyCoverSwaps(bandera: string, pares: Array<[string, string]>): Promise<void> {
+  if (await queryOne("select 1 as ok from app_meta where key = $1", [bandera])) return;
   await withTransaction(async (q) => {
     await q("select pg_advisory_xact_lock(727001)");
-    if ((await q("select 1 from app_meta where key = $1", [COVER_SWAPS_FLAG])).length > 0) return;
-    const swaps = new Map(COVER_SWAPS);
+    if ((await q("select 1 from app_meta where key = $1", [bandera])).length > 0) return;
+    const swaps = new Map(pares);
     // Solo las filas que aún llevan la portada de antes, y bloqueadas hasta terminar: si el panel guarda un coche a la vez,
     // espera a que acabemos en vez de que le pisemos el cambio.
     const rows = await q<{ id: string; data: { imagenes?: unknown[] } }>(
       "select id, data from cars where data->'imagenes'->>0 = any($1::text[]) for update",
-      [COVER_SWAPS.map(([antes]) => antes)]
+      [pares.map(([antes]) => antes)]
     );
     for (const row of rows) {
       const first = row.data?.imagenes?.[0];
@@ -343,7 +356,7 @@ async function applyCoverSwaps(): Promise<void> {
       await q("update cars set data = $2::json, updated_at = now() where id = $1", [row.id, JSON.stringify(row.data)]);
     }
     await q("insert into app_meta (key, value) values ($1, 'true'::jsonb) on conflict (key) do nothing", [
-      COVER_SWAPS_FLAG,
+      bandera,
     ]);
   });
 }
@@ -370,7 +383,8 @@ export function ensureReady(): Promise<void> {
   if (!globalThis.__cgReady) {
     globalThis.__cgReady = (async () => {
       if ((await currentVersion()) < SCHEMA_VERSION) await migrateAndSeed();
-      await applyCoverSwaps();
+      await applyCoverSwaps(COVER_SWAPS_FLAG, COVER_SWAPS);
+      await applyCoverSwaps(COVER_SWAPS_2_FLAG, COVER_SWAPS_2); // siempre después de la primera tanda
       await applyFaqSin80Puntos();
     })().catch((e) => {
       globalThis.__cgReady = undefined; // reintentar en la siguiente petición
