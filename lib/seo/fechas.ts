@@ -15,8 +15,8 @@ export const FECHAS_PAGINAS = {
   inicio: "2026-11-23",
   /** /coches (título nuevo, 23/11). */
   coches: "2026-11-23",
-  /** /vender-coche (título nuevo, 23/11). */
-  venderCoche: "2026-11-23",
+  /** /vender-coche (título nuevo, 23/11; «Barcelona» en el título grande, preguntas nuevas, descripción y vista previa al compartir, 18/12). */
+  venderCoche: "2026-12-18",
   /** /sobre-nosotros. */
   sobreNosotros: "2026-11-20",
   /** /contacto. */

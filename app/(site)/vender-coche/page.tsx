@@ -2,15 +2,36 @@ import type { Metadata } from "next";
 import { CheckCircle, Clock, TrendingUp, Phone, Banknote, FileCheck, ShieldCheck } from "lucide-react";
 import SellCarForm from "@/components/forms/SellCarForm";
 import FinalCTA from "@/components/sections/FinalCTA";
+import VenderPreguntas from "@/components/sections/VenderPreguntas";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import { siteSettings } from "@/lib/data/mockSettings";
 
+const titulo = "Compramos tu coche en Barcelona";
+const descripcion =
+  "Compramos tu coche al mejor precio. Tasación gratuita, sin trámites y pago al firmar. Si no hay acuerdo, te ofrecemos gestionar su venta sin coste.";
+
 export const metadata: Metadata = {
-  title: "Compramos tu coche en Barcelona",
-  description:
-    "Compramos tu coche al mejor precio. Tasación gratuita, sin trámites y con pago al firmar. Si no llegamos a un acuerdo, te ofrecemos gestión de venta sin coste.",
+  title: titulo,
+  description: descripcion,
   alternates: {
     canonical: "/vender-coche",
+  },
+  // Vista previa al compartir el enlace (WhatsApp, redes). Un openGraph propio sustituye al de app/layout.tsx entero,
+  // así que aquí se repiten el tipo, el idioma, el nombre de la web y la imagen por defecto (la misma que usa la raíz).
+  openGraph: {
+    type: "website",
+    locale: "es_ES",
+    siteName: siteSettings.nombreEmpresa,
+    title: `${titulo} | ${siteSettings.nombreEmpresa}`,
+    description: descripcion,
+    images: [
+      {
+        url: "/og-compartir.png",
+        width: 1200,
+        height: 630,
+        alt: `${siteSettings.nombreEmpresa} — ${siteSettings.slogan}`,
+      },
+    ],
   },
 };
 
@@ -41,10 +62,10 @@ export default function VenderCochePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-wider mb-4" style={{ color: "#7DC832" }}>
-              Vende tu coche
+              Vende tu coche en Barcelona
             </p>
             <h1 className="text-4xl sm:text-5xl font-black text-white mb-5 leading-tight">
-              Vender tu coche no{" "}
+              Vender tu coche en Barcelona no{" "}
               <span style={{ color: "#7DC832" }}>tiene que ser un lío</span>
             </h1>
             <p className="text-xl text-slate-300 leading-relaxed mb-6">
@@ -168,6 +189,9 @@ export default function VenderCochePage() {
           </div>
         </div>
       </section>
+
+      {/* Preguntas de quien quiere vender (texto plano: el FAQPage del pie ya lleva los datos estructurados) */}
+      <VenderPreguntas />
 
       <FinalCTA />
     </>
