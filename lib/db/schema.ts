@@ -68,6 +68,15 @@ const FAQ_SIN_80_ANTES =
   "Sí. Todos los vehículos incluyen garantía mecánica de 12 meses y pasan una revisión de 80 puntos antes de la venta.";
 const FAQ_SIN_80_DESPUES = "Sí. Todos los vehículos incluyen garantía mecánica de 12 meses y están revisados antes de la venta.";
 
+/**
+ * Coches nuevos que se publican desde el código y no desde el panel: el MINI Clubman 2008 y el Mercedes Clase A 2018 (18/12/2026).
+ * Como la base de datos manda, añadirlos a lib/data/mockCars.ts no basta: una sola vez (bandera "new_cars_mini_mercedes_2026_12")
+ * se insertan con la misma lógica que el alta del panel (lib/admin/cars.ts): id correlativo y al final de la lista. Si su dirección
+ * ya existe (p. ej. el dueño los dio de alta a mano antes) no se duplica ni se pisa nada.
+ */
+const NEW_CARS_FLAG = "new_cars_mini_mercedes_2026_12";
+const NEW_CARS_SLUGS = ["mini-clubman-cooper-16-120cv-2008", "mercedes-clase-a-200-amg-line-163cv-2018"];
+
 const TABLES = [
   "app_meta",
   "cars",
@@ -377,6 +386,40 @@ async function applyFaqSin80Puntos(): Promise<void> {
   });
 }
 
+/**
+ * Da de alta, una sola vez, los coches de NEW_CARS_SLUGS tomándolos de lib/data/mockCars.ts (ver NEW_CARS_FLAG).
+ * Mismo esquema que las otras migraciones: bloqueo + bandera dentro de la transacción. La lógica de id y posición es la del alta del panel.
+ */
+async function applyNewCars(): Promise<void> {
+  if (await queryOne("select 1 as ok from app_meta where key = $1", [NEW_CARS_FLAG])) return;
+  await withTransaction(async (q) => {
+    await q("select pg_advisory_xact_lock(727001)");
+    if ((await q("select 1 from app_meta where key = $1", [NEW_CARS_FLAG])).length > 0) return;
+    for (const slug of NEW_CARS_SLUGS) {
+      const car = mockCars.find((c) => c.slug === slug);
+      if (!car) continue;
+      // Ya existe (o esa dirección está en uso): no se duplica ni se pisa nada del panel.
+      if ((await q("select 1 from cars where slug = $1", [slug])).length > 0) continue;
+      const next = await q<{ n: number; pos: number }>(
+        `select coalesce(max(case when id ~ '^[0-9]+$' then id::int end), 0) + 1 as n,
+                coalesce(max(position), -1) + 1 as pos from cars`
+      );
+      const id = String(next[0].n);
+      await q("insert into cars (id, position, slug, estado, data) values ($1, $2, $3, $4, $5::json)", [
+        id,
+        next[0].pos,
+        slug,
+        car.estado,
+        JSON.stringify({ ...car, id }),
+      ]);
+      await q("delete from slug_redirects where old_slug = $1", [slug]);
+    }
+    await q("insert into app_meta (key, value) values ($1, 'true'::jsonb) on conflict (key) do nothing", [
+      NEW_CARS_FLAG,
+    ]);
+  });
+}
+
 /** Deja la base de datos lista (tablas + datos iniciales). Seguro de llamar muchas veces y en paralelo. */
 export function ensureReady(): Promise<void> {
   if (!isDbConfigured()) return Promise.reject(new Error("DATABASE_URL no está configurada"));
@@ -386,6 +429,7 @@ export function ensureReady(): Promise<void> {
       await applyCoverSwaps(COVER_SWAPS_FLAG, COVER_SWAPS);
       await applyCoverSwaps(COVER_SWAPS_2_FLAG, COVER_SWAPS_2); // siempre después de la primera tanda
       await applyFaqSin80Puntos();
+      await applyNewCars();
     })().catch((e) => {
       globalThis.__cgReady = undefined; // reintentar en la siguiente petición
       throw e;
