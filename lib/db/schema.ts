@@ -77,6 +77,68 @@ const FAQ_SIN_80_DESPUES = "Sí. Todos los vehículos incluyen garantía mecáni
 const NEW_CARS_FLAG = "new_cars_mini_mercedes_2026_12";
 const NEW_CARS_SLUGS = ["mini-clubman-cooper-16-120cv-2008", "mercedes-clase-a-200-amg-line-163cv-2018"];
 
+/**
+ * Orden de las fotos y fotos nuevas (21/12/2026): el dueño pasó al final la foto de la llanta en el Citroën Grand C4 Picasso y en el VW Polo
+ * blanco, y el VW Tiguan estrena fotos y portada. La lista de fotos de cada coche vive en la base de datos, así que cambiar
+ * lib/data/mockCars.ts no basta: una sola vez (bandera "image_lists_2026_12_21") se sustituye la lista entera de cada coche por la de
+ * mockCars.ts, y solo si la base de datos sigue con exactamente la lista de antes (si el dueño ya la cambió desde el panel, no se toca).
+ * Pares [id del coche, lista de antes]. Los archivos que dejan de usarse se quedan en public/coches.
+ */
+const IMAGE_LISTS_FLAG = "image_lists_2026_12_21";
+const fotosDe = (carpeta: string, nombres: string[]) => nombres.map((n) => `/coches/${carpeta}/${n}`);
+const IMAGE_LISTS_ANTES: Array<[string, string[]]> = [
+  [
+    "16",
+    fotosDe("citroen c4 gran picasso", [
+      "picasso1-estudio2.jpg",
+      "picasso2-v2.jpeg",
+      "picasso3-v2.jpeg",
+      "picasso4-v2.jpeg",
+      "picasso5-v2.jpeg",
+      "picasso6-v2.jpeg",
+      "picasso7.jpeg",
+      "picasso8.jpeg",
+      "picasso9.jpeg",
+      "picasso10.jpeg",
+      "picasso11.jpeg",
+      "picasso12.jpeg",
+    ]),
+  ],
+  [
+    "21",
+    fotosDe("vw tiguan azul", [
+      "tiguan-portada-estudio2.jpg",
+      "tiguan2.jpeg",
+      "tiguan3.jpeg",
+      "tiguan4.jpeg",
+      "tiguan5.jpeg",
+      "tiguan6.jpeg",
+      "tiguan7.jpeg",
+      "tiguan8.jpeg",
+      "tiguan9.jpeg",
+      "tiguan10.jpeg",
+      "tiguan11.jpeg",
+      "tiguan12.jpeg",
+      "tiguan13.jpeg",
+    ]),
+  ],
+  [
+    "22",
+    fotosDe("vw polo blanco3", [
+      "polo-portada-estudio2.jpg",
+      "polo2.jpeg",
+      "polo3.jpeg",
+      "polo4.jpeg",
+      "polo5.jpeg",
+      "polo6.jpeg",
+      "polo7.jpeg",
+      "polo8.jpeg",
+      "polo9.jpeg",
+      "polo10.jpeg",
+    ]),
+  ],
+];
+
 const TABLES = [
   "app_meta",
   "cars",
@@ -387,6 +449,31 @@ async function applyFaqSin80Puntos(): Promise<void> {
 }
 
 /**
+ * Sustituye, una sola vez, la lista de fotos de los coches de IMAGE_LISTS_ANTES por la de lib/data/mockCars.ts (ver IMAGE_LISTS_FLAG).
+ * Mismo esquema que applyCoverSwaps: bloqueo + bandera dentro de la transacción, y la fila bloqueada hasta terminar. Solo se cambia si
+ * su lista sigue siendo exactamente la de antes, así que no se pisa nada que el panel haya guardado.
+ */
+async function applyImageLists(bandera: string, cambios: Array<[string, string[]]>): Promise<void> {
+  if (await queryOne("select 1 as ok from app_meta where key = $1", [bandera])) return;
+  await withTransaction(async (q) => {
+    await q("select pg_advisory_xact_lock(727001)");
+    if ((await q("select 1 from app_meta where key = $1", [bandera])).length > 0) return;
+    for (const [id, antes] of cambios) {
+      const despues = mockCars.find((c) => c.id === id)?.imagenes;
+      if (!despues) continue;
+      const rows = await q<{ data: { imagenes?: unknown } }>("select data from cars where id = $1 for update", [id]);
+      const row = rows[0];
+      if (!row || JSON.stringify(row.data?.imagenes) !== JSON.stringify(antes)) continue; // ya cambiada desde el panel (o sin ese coche): no se toca
+      await q("update cars set data = $2::json, updated_at = now() where id = $1", [
+        id,
+        JSON.stringify({ ...row.data, imagenes: despues }),
+      ]);
+    }
+    await q("insert into app_meta (key, value) values ($1, 'true'::jsonb) on conflict (key) do nothing", [bandera]);
+  });
+}
+
+/**
  * Da de alta, una sola vez, los coches de NEW_CARS_SLUGS tomándolos de lib/data/mockCars.ts (ver NEW_CARS_FLAG).
  * Mismo esquema que las otras migraciones: bloqueo + bandera dentro de la transacción. La lógica de id y posición es la del alta del panel.
  */
@@ -428,6 +515,7 @@ export function ensureReady(): Promise<void> {
       if ((await currentVersion()) < SCHEMA_VERSION) await migrateAndSeed();
       await applyCoverSwaps(COVER_SWAPS_FLAG, COVER_SWAPS);
       await applyCoverSwaps(COVER_SWAPS_2_FLAG, COVER_SWAPS_2); // siempre después de la primera tanda
+      await applyImageLists(IMAGE_LISTS_FLAG, IMAGE_LISTS_ANTES); // después de las portadas: las listas de antes ya llevan la portada -estudio2
       await applyFaqSin80Puntos();
       await applyNewCars();
     })().catch((e) => {
