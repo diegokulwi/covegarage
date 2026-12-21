@@ -77,6 +77,10 @@ const FAQ_SIN_80_DESPUES = "Sí. Todos los vehículos incluyen garantía mecáni
 const NEW_CARS_FLAG = "new_cars_mini_mercedes_2026_12";
 const NEW_CARS_SLUGS = ["mini-clubman-cooper-16-120cv-2008", "mercedes-clase-a-200-amg-line-163cv-2018"];
 
+/** Tercer alta desde el código (21/12/2026): el Audi A1 1.2 TFSI de 2013. Mismo esquema, con su propia bandera ("new_cars_audi_a1_2013_2026_12"). */
+const NEW_CARS_2_FLAG = "new_cars_audi_a1_2013_2026_12";
+const NEW_CARS_2_SLUGS = ["audi-a1-12-tfsi-86cv-2013"];
+
 /**
  * Orden de las fotos y fotos nuevas (21/12/2026): el dueño pasó al final la foto de la llanta en el Citroën Grand C4 Picasso y en el VW Polo
  * blanco, y el VW Tiguan estrena fotos y portada. La lista de fotos de cada coche vive en la base de datos, así que cambiar
@@ -474,15 +478,15 @@ async function applyImageLists(bandera: string, cambios: Array<[string, string[]
 }
 
 /**
- * Da de alta, una sola vez, los coches de NEW_CARS_SLUGS tomándolos de lib/data/mockCars.ts (ver NEW_CARS_FLAG).
+ * Da de alta, una sola vez por bandera, los coches de la lista de direcciones tomándolos de lib/data/mockCars.ts (ver NEW_CARS_FLAG y NEW_CARS_2_FLAG).
  * Mismo esquema que las otras migraciones: bloqueo + bandera dentro de la transacción. La lógica de id y posición es la del alta del panel.
  */
-async function applyNewCars(): Promise<void> {
-  if (await queryOne("select 1 as ok from app_meta where key = $1", [NEW_CARS_FLAG])) return;
+async function applyNewCars(bandera: string, slugs: string[]): Promise<void> {
+  if (await queryOne("select 1 as ok from app_meta where key = $1", [bandera])) return;
   await withTransaction(async (q) => {
     await q("select pg_advisory_xact_lock(727001)");
-    if ((await q("select 1 from app_meta where key = $1", [NEW_CARS_FLAG])).length > 0) return;
-    for (const slug of NEW_CARS_SLUGS) {
+    if ((await q("select 1 from app_meta where key = $1", [bandera])).length > 0) return;
+    for (const slug of slugs) {
       const car = mockCars.find((c) => c.slug === slug);
       if (!car) continue;
       // Ya existe (o esa dirección está en uso): no se duplica ni se pisa nada del panel.
@@ -502,7 +506,7 @@ async function applyNewCars(): Promise<void> {
       await q("delete from slug_redirects where old_slug = $1", [slug]);
     }
     await q("insert into app_meta (key, value) values ($1, 'true'::jsonb) on conflict (key) do nothing", [
-      NEW_CARS_FLAG,
+      bandera,
     ]);
   });
 }
@@ -517,7 +521,8 @@ export function ensureReady(): Promise<void> {
       await applyCoverSwaps(COVER_SWAPS_2_FLAG, COVER_SWAPS_2); // siempre después de la primera tanda
       await applyImageLists(IMAGE_LISTS_FLAG, IMAGE_LISTS_ANTES); // después de las portadas: las listas de antes ya llevan la portada -estudio2
       await applyFaqSin80Puntos();
-      await applyNewCars();
+      await applyNewCars(NEW_CARS_FLAG, NEW_CARS_SLUGS);
+      await applyNewCars(NEW_CARS_2_FLAG, NEW_CARS_2_SLUGS); // siempre después de la primera tanda (ids correlativos)
     })().catch((e) => {
       globalThis.__cgReady = undefined; // reintentar en la siguiente petición
       throw e;
